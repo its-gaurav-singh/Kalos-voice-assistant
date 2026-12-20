@@ -24,7 +24,35 @@ function speak(text) {
   }
 }
 
-function handleCommand(raw) {
+async function askGemini(prompt) {
+  const apiKey = (localStorage.getItem("GEMINI_API_KEY") || "").trim();
+  if (!apiKey) {
+    return "Gemini API key set nahi hai. Console mein localStorage.setItem('GEMINI_API_KEY', 'YOUR_KEY') chalaao.";
+  }
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }]
+      })
+    }
+  );
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.error?.message || "Gemini API error");
+  }
+
+  return (
+    data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+    "Response nahi mila."
+  );
+}
+
+async function handleCommand(raw) {
   const cmd = raw.trim().toLowerCase();
   if (!cmd) return;
   transcriptText.textContent = raw;
@@ -36,7 +64,16 @@ function handleCommand(raw) {
   } else if (cmd.includes("status")) {
     speak("All subsystems nominal. Star-blue HUD active.");
   } else {
-    speak(`Command received: "${raw}". Connect your Python backend API to execute custom actions.`);
+    statusPill.textContent = "THINKING";
+    responseText.textContent = "Thinking...";
+    try {
+      const reply = await askGemini(raw);
+      speak(reply);
+    } catch (err) {
+      speak(`Gemini error: ${err.message}`);
+    } finally {
+      statusPill.textContent = isListening ? "LISTENING" : "STANDBY";
+    }
   }
 }
 
@@ -84,20 +121,21 @@ cmdForm.addEventListener("submit", (e) => {
 
 function drawWave() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = isListening ? "#e0f2fe" : "#38bdf8";
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = isListening ? "#67e8f9" : "#38bdf8";
   ctx.beginPath();
 
-  const amp = isListening ? 24 : 7;
+  const amp = isListening ? 18 : 6;
   for (let x = 0; x <= canvas.width; x += 4) {
     const y =
       canvas.height / 2 +
-      Math.sin(x * 0.035 + phase) * amp * Math.sin((x / canvas.width) * Math.PI);
+      Math.sin(x * 0.045 + phase) * amp * Math.sin((x / canvas.width) * Math.PI);
     if (x === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   }
   ctx.stroke();
-  phase += isListening ? 0.18 : 0.05;
+
+  phase += isListening ? 0.22 : 0.06;
   requestAnimationFrame(drawWave);
 }
 
