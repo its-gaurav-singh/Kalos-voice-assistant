@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KALOS // Voice HUD</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="hud-bg"></div>
+
+  <main class="hud-shell">
+    <header class="hud-header">
+      <div class="brand">
+        <span class="pulse-dot"></span>
+        <div>
+          <h1>KALOS</h1>
+          <p>NEURAL VOICE INTERFACE</p>
+        </div>
+      </div>
+      <div class="status-pill" id="statusPill">STANDBY</div>
+    </header>
+
+    <section class="orb-stage">
+      <button class="orb-btn" id="orbBtn" aria-label="Toggle Voice Listening">
+        <span class="ring ring-outer"></span>
+        <span class="ring ring-mid"></span>
+        <span class="orb-core"></span>
+        <span class="orb-label" id="orbLabel">SPEAK</span>
+      </button>
+      <canvas id="waveCanvas" width="440" height="76"></canvas>
+    </section>
+
+    <section class="telemetry-grid">
+      <div class="panel">
+        <span class="label">TRANSCRIPT</span>
+        <p id="transcriptText">Say "Kalos" or click the core to begin...</p>
+      </div>
+      <div class="panel">
+        <span class="label">KALOS RESPONSE</span>
+        <p id="responseText">Systems standing by. Star-blue telemetry nominal.</p>
+      </div>
+    </section>
+
+    <form class="cmd-bar" id="cmdForm">
+      <input
+        type="text"
+        id="cmdInput"
+        placeholder="Type a command for Kalos (e.g., status, time, help)..."
+        autocomplete="off"
+      />
+      <button type="submit">SEND</button>
+    </form>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
